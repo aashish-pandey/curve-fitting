@@ -60,6 +60,7 @@ def fit_curves(
     x_col: str = "Bvalue",
     y_col: str = "integrals",
     output_path: str = None,
+    start_ind = 0,
 ) -> str:
     """Fit 8 NMR curves to every sheet; return path of saved workbook."""
 
@@ -291,7 +292,7 @@ def fit_curves(
         row_numbers[i] = actual worksheet row index for data point i.
         """
         x_data, y_data, row_nums = [], [], []
-        for row in ws.iter_rows(min_row=header_row + 1, max_row=ws.max_row):
+        for row in ws.iter_rows(min_row=header_row + 1+start_ind, max_row=ws.max_row):
             xv = row[x_col_idx - 1].value
             yv = row[y_col_idx - 1].value
             if xv is None or yv is None:
@@ -299,7 +300,7 @@ def fit_curves(
             try:
                 x_data.append(float(xv))
                 y_data.append(float(yv))
-                row_nums.append(row[0].row)
+                row_nums.append(row[start_ind].row)
             except (ValueError, TypeError):
                 continue
         return x_data, y_data, row_nums
